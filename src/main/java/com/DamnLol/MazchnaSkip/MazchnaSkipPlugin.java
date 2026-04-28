@@ -119,6 +119,7 @@ public class MazchnaSkipPlugin extends Plugin {
 	private boolean playerOutsideTaskArea = false;
 	private boolean playerInPoh = false;
 	private List<String> navHintTargets = Collections.emptyList();
+	private WorldPoint lastPlayerPos = null;
 
 	private int teleportCooldownTicksRemaining = 0;
 	private static final int TELEPORT_COOLDOWN_TICKS = 60;   // max ticks to suppress after teleport click
@@ -133,7 +134,7 @@ public class MazchnaSkipPlugin extends Plugin {
 	private static final List<Integer> SPIRIT_TREE_POH_IDS = List.of(29227, 40778, 44936, 29229, 27097, 40779);
 	private static final List<Integer> SPIRIT_TREE_OVERWORLD_IDS = List.of(1293, 1294, 1295, 33733);
 	private static final List<Integer> SPIRIT_TREE_IDS = List.of(1293, 1294, 1295, 33733, 29227, 40778, 44936, 29229, 27097, 40779);
-	private static final Set<Integer> POH_ENTRY_OBJECT_IDS = Set.of(31925, 29178, 29179, 29188, 29189);
+	private static final Set<Integer> POH_ENTRY_OBJECT_IDS = Set.of(31925, 29178, 29179);
 	private boolean sweatModeActive = false;
 	private List<Integer> sweatModeItemIds = Collections.emptyList();
 	private List<String> sweatModeMenuOptions = Collections.emptyList();
@@ -233,6 +234,15 @@ public class MazchnaSkipPlugin extends Plugin {
 			if (player != null) {
 				WorldPoint playerPos = player.getWorldLocation();
 				playerInPoh = client.isInInstancedRegion();
+
+				if (config.enableNavigationHints() && lastPlayerPos != null
+						&& lastPlayerPos.getPlane() == playerPos.getPlane()) {
+					int dist = lastPlayerPos.distanceTo(playerPos);
+					if (dist > 30 && dist < 10000 && !playerInPoh) {
+						teleportCooldownTicksRemaining = TELEPORT_COOLDOWN_TICKS;
+					}
+				}
+				lastPlayerPos = playerPos;
 
 				// Check if inside the task area (with 24-tile buffer)
 				boolean inside = false;
@@ -942,6 +952,7 @@ public class MazchnaSkipPlugin extends Plugin {
 		POHObjectOverlay.clearTracked();
 		fairyRingPanelHighlightActive = false;
 		playerOutsideTaskArea = false;
+		lastPlayerPos = null;
 
 		// Clear the shortest path when a task ends
 		setShortestPath(null);
