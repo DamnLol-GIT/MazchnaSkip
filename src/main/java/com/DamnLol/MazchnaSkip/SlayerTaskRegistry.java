@@ -41,7 +41,6 @@ public class SlayerTaskRegistry {
     private static final List<Integer> MAX_CAPE = List.of(13280, 13342);
     private static final List<Integer> CONSTRUCTION_CAPE = List.of(9789, 9790);
     private static final List<Integer> TELEPORT_TO_HOUSE = List.of(8013);
-    private static final List<Integer> CRAFTING_CAPE = List.of(9780, 9781);
     private static final List<Integer> MORYTANIA_LEGS = List.of(13114, 13115);
     private static final List<Integer> DESERT_AMULET = List.of(13133, 13134, 13135, 13136);
     private static final List<Integer> ACHIEVEMENT_DIARY_CAPE = List.of(13069, 19476);
@@ -56,7 +55,6 @@ public class SlayerTaskRegistry {
     private static final List<Integer> MOUNTED_DIGSITE = List.of(33416, 33417, 33418, 33420);
     private static final List<Integer> MOUNTED_QUEST_CAPE = List.of(29178, 29179);
     private static final List<Integer> MOUNTED_MAX_CAPE = List.of(31925);
-    private static final List<Integer> MOUNTED_CRAFTING_CAPE = List.of(29188, 29189);
     private static final List<Integer> SPIRIT_TREE_OVERWORLD = List.of(1293, 1294, 1295, 33733);
     private static final List<Integer> SPIRIT_TREE_POH_ONLY = List.of(29227, 40778, 44936);
     private static final List<Integer> SPIRIT_TREE_FAIRY_RING_COMBO = List.of(29229, 27097, 40779);
@@ -389,24 +387,15 @@ public class SlayerTaskRegistry {
                             NpcID.RIMMINGTON_HOBGOBLIN_UNARMED_1, NpcID.RIMMINGTON_HOBGOBLIN_UNARMED_2,
                             NpcID.RIMMINGTON_HOBGOBLIN_UNARMED_3, NpcID.RIMMINGTON_HOBGOBLIN_ARMED_1,
                             NpcID.HOBGOBLIN_UNARMED), List.of(
-                            new WorldPoint(2909, 3285, 0)
+                            new WorldPoint(1835, 3616, 0)
                     ), List.of(
-                            new NpcLocation("Hobgoblin Peninsula", List.of(
+                            new NpcLocation("Hosidius Peninsula", List.of(
                                     WorldAreaUtils.fromCorners(
-                                            new WorldPoint(2901, 3299, 0),
-                                            new WorldPoint(2921, 3263, 0)
+                                            new WorldPoint(1844, 3645, 0),
+                                            new WorldPoint(1826, 3590, 0)
                                     )
-                            ), new String[]{"Crafting Cape Teleport", "(POH) Skills Necklace: Crafting Guild"},
-                                    List.of(
-                                            new NavigationHint(MAX_CAPE, List.of("Teleports"), MAX_CAPE),
-                                            new NavigationHint(Collections.emptyList(), Collections.emptyList(), Collections.emptyList(), MOUNTED_MAX_CAPE, List.of("Teleports")),
-                                            new NavigationHint(CRAFTING_CAPE, List.of("Teleport"), CRAFTING_CAPE),
-                                            new NavigationHint(Collections.emptyList(), Collections.emptyList(), Collections.emptyList(), MOUNTED_CRAFTING_CAPE, List.of("Teleport")),
-                                            new NavigationHint(CONSTRUCTION_CAPE, List.of("Tele to POH", "Teleport"), CONSTRUCTION_CAPE),
-                                            new NavigationHint(Collections.emptyList(), Collections.emptyList(), Collections.emptyList(),
-                                                    JEWELLERY_BOX, List.of("Crafting Guild")),
-                                            new NavigationHint(TELEPORT_TO_HOUSE, List.of("Break"))
-                                    ))
+                            ), new String[]{"Fairy Ring: AKR"},
+                                    pohChainFairyRing("AKR"))
                     ))
             ),
             Map.entry("ice warriors", new SlayerTask("Ice Warriors", List.of(NpcID.ICEWARRIOR_LOW_WANDERRANGE, NpcID.ICEWARRIOR), List.of(
