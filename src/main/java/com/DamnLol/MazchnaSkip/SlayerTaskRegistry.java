@@ -210,8 +210,8 @@ public class SlayerTaskRegistry {
                     ))
             ),
             Map.entry("catablepon", new SlayerTask("Catablepon", List.of(NpcID.SOS_PEST_CATABLEPON, NpcID.SOS_PEST_CATABLEPON2, NpcID.SOS_PEST_CATABLEPON3), List.of(
-                            new WorldPoint(3084, 3417, 0),
-                            new WorldPoint(1956, 4997, 0)
+                            new WorldPoint(3081, 3421, 0),
+                            new WorldPoint(2151, 5252, 0)
                     ), List.of(
                             new NpcLocation("Third level of the Stronghold of Security.", List.of(
                                     WorldAreaUtils.fromCorners(

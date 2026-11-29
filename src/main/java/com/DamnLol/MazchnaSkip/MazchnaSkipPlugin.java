@@ -90,6 +90,8 @@ import java.util.regex.Pattern;
 public class MazchnaSkipPlugin extends Plugin {
 	private static final String MAZCHNA = "Mazchna";
 
+	private static final String SHORTEST_PATH_NAMESPACE = "shortestpath";
+
 	private static final Pattern SLAYER_ASSIGN_MESSAGE = Pattern.compile("Your new task is to kill \\d+ (?<name>.+)\\.");
 	private static final Pattern SLAYER_CURRENT_MESSAGE = Pattern.compile("You're still hunting (?<name>.+)[,;] you have \\d+ to go\\.");
 	private static final Pattern SLAYER_CURRENT_CHAT_MESSAGE = Pattern.compile("You're assigned to kill (?<name>.+)[,;] only \\d+ more to go\\.");
@@ -106,6 +108,9 @@ public class MazchnaSkipPlugin extends Plugin {
 
 	private WorldPoint debugWorldPointOne;
 	private WorldPoint debugWorldPointTwo;
+
+	private String lastDialogText;
+	private boolean shortestPathRequested = false;
 
 	private String lastStreakMessage = "";
 
@@ -200,6 +205,7 @@ public class MazchnaSkipPlugin extends Plugin {
 		npcOverlayService.unregisterHighlighter(npcHighlighter);
 		worldMapPointManager.removeIf(SlayerTaskWorldMapPoint.class::isInstance);
 		completeTask(true);
+		lastDialogText = null;
 	}
 
 	@Subscribe
@@ -221,11 +227,18 @@ public class MazchnaSkipPlugin extends Plugin {
 		// Check if current widget is Mazchna
 		if (chatBoxNpcName != null && chatBoxNpcText != null && (chatBoxNpcName.getText().equals(MAZCHNA))) {
 			String npcText = Text.sanitizeMultilineText(chatBoxNpcText.getText());
-			String taskName = getTaskName(npcText);
 
-			if (taskName != null) {
-				startTask(taskName);
+			// Only start the task once per dialog line
+			if (!npcText.equals(lastDialogText)) {
+				lastDialogText = npcText;
+				String taskName = getTaskName(npcText);
+
+				if (taskName != null) {
+					startTask(taskName);
+				}
 			}
+		} else {
+			lastDialogText = null;
 		}
 
 		// Update nav hint
@@ -819,6 +832,9 @@ public class MazchnaSkipPlugin extends Plugin {
 				overlayManager.remove(areaOutlineOverlay);
 			}
 
+			// Remove old icons before re-adding
+			worldMapPointManager.removeIf(SlayerTaskWorldMapPoint.class::isInstance);
+
 			if (config.enableWorldMapIcon()) {
 				for (WorldPoint worldPoint : currentSlayerTask.getWorldMapLocations()) {
 					worldMapPointManager.add(new SlayerTaskWorldMapPoint(worldPoint));
@@ -954,8 +970,7 @@ public class MazchnaSkipPlugin extends Plugin {
 		playerOutsideTaskArea = false;
 		lastPlayerPos = null;
 
-		// Clear the shortest path when a task ends
-		setShortestPath(null);
+		clearShortestPath();
 
 		lastActiveStreak = SlayerTaskStreak.Off;
 		mazchnaHidden = false;
@@ -1149,12 +1164,29 @@ public class MazchnaSkipPlugin extends Plugin {
 	}
 
 	private void setShortestPath(WorldPoint target) {
-		Map<String, Object> data = new HashMap<>();
-		if (target != null) {
-			data.put("target", target);
+		if (target == null) {
+			return;
 		}
-		// Posting without a "target" key signals the Shortest Path plugin to clear its path
-		eventBus.post(new PluginMessage("shortestpath", "path", data));
+
+		clientThread.invoke(() -> {
+			if (client.getGameState() != GameState.LOGGED_IN || client.getLocalPlayer() == null) {
+				return;
+			}
+
+			Map<String, Object> data = new HashMap<>();
+			data.put("target", target);
+			eventBus.post(new PluginMessage(SHORTEST_PATH_NAMESPACE, "path", data));
+			shortestPathRequested = true;
+		});
+	}
+
+	private void clearShortestPath() {
+		if (!shortestPathRequested) {
+			return;
+		}
+
+		shortestPathRequested = false;
+		clientThread.invoke(() -> eventBus.post(new PluginMessage(SHORTEST_PATH_NAMESPACE, "clear")));
 	}
 
 	private boolean isHouseTeleOnlyHint(NavigationHint hint) {
